@@ -35,6 +35,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.SAMPLE_SECRETS }}
           
           
+      # snk leaves two empty rows (32px) above the grid; keep one, so the gap above the snake
+      # matches the 16px between the other README cards. If snk changes its output this is a no-op.
+      - name: trim the empty row above the grid
+        run: |
+          sed -i -E 's/viewBox="-16 -32 ([0-9]+) 192" width="([0-9]+)" height="192"/viewBox="-16 -16 \1 176" width="\2" height="176"/' dist/*.svg
+          grep -c 'viewBox="-16 -16 ' dist/*.svg || echo "::warning::snake svg was not trimmed, the README gap above it will be about 31px"
+
       # push the content of <build_dir> to a branch
       # the content will be available at https://raw.githubusercontent.com/<github_user>/<repository>/<target_branch>/<file> , or as github page
       - name: push github-contribution-grid-snake.svg to the output branch
